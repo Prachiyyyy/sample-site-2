@@ -1,0 +1,2799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CheckRaise — India's Finest Poker Experience</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+
+/* ════════════════════════════════════════
+   TOKENS
+════════════════════════════════════════ */
+:root {
+  --void:        #04030A;
+  --deep:        #080514;
+  --navy:        #0D1726;
+  --navy-mid:    #121F35;
+  --felt:        #0B1F13;
+  --felt-light:  #163524;
+  --crimson:     #7A1515;
+  --blood:       #5C0D0D;
+  --gold:        #C8A44A;
+  --gold-light:  #E4C06A;
+  --gold-pale:   #F2D898;
+  --gold-dim:    rgba(200,164,74,0.25);
+  --cream:       #F5EDD8;
+  --ivory:       #FDFBF2;
+  --powder:      #8AAEC8;
+  --mist:        rgba(245,237,216,0.5);
+  --ghost:       rgba(245,237,216,0.08);
+  --serif:       'Playfair Display', 'Book Antiqua', Georgia, serif;
+  --serif2:      'Cormorant Garamond', Palatino, Georgia, serif;
+  --mono:        'Space Mono', 'Courier New', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  background: var(--void);
+  color: var(--cream);
+  font-family: var(--serif2);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Grain texture */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.028;
+  pointer-events: none;
+  z-index: 9998;
+}
+
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; font-family: inherit; border: none; outline: none; }
+
+/* ════════════════════════════════════════
+   PRELOADER
+════════════════════════════════════════ */
+#preloader {
+  position: fixed;
+  inset: 0;
+  background: var(--void);
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+#preloader.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#poker-canvas {
+  max-width: 100%;
+  max-height: 55vh;
+}
+
+.preloader-brand {
+  margin-top: 32px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.preloader-brand.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.preloader-logo {
+  font-family: var(--serif);
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--cream);
+}
+
+.preloader-logo em {
+  font-style: italic;
+  color: var(--gold);
+}
+
+.preloader-tagline {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.35em;
+  color: var(--mist);
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+
+.preloader-skip {
+  position: absolute;
+  bottom: 32px;
+  right: 32px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(200,164,74,0.5);
+  background: transparent;
+  padding: 8px 16px;
+  border: 1px solid rgba(200,164,74,0.2);
+  transition: all 0.3s;
+}
+
+.preloader-skip:hover {
+  color: var(--gold);
+  border-color: rgba(200,164,74,0.5);
+}
+
+/* ════════════════════════════════════════
+   NAVIGATION
+════════════════════════════════════════ */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: 0 5%;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.4s, border-color 0.4s;
+  border-bottom: 1px solid transparent;
+}
+
+.nav.scrolled {
+  background: rgba(4,3,10,0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom-color: rgba(200,164,74,0.15);
+}
+
+.nav-logo {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--cream);
+  flex-shrink: 0;
+}
+
+.nav-logo em {
+  font-style: italic;
+  color: var(--gold);
+}
+
+.nav-links {
+  display: flex;
+  gap: 36px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mist);
+  transition: color 0.25s;
+}
+
+.nav-links a:hover { color: var(--gold-light); }
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.btn-nav {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 10px 22px;
+  background: var(--crimson);
+  color: var(--cream);
+  border: 1px solid rgba(200,164,74,0.3);
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-nav::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(200,164,74,0.1), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.btn-nav:hover { border-color: var(--gold); box-shadow: 0 0 20px rgba(200,164,74,0.15); }
+.btn-nav:hover::before { opacity: 1; }
+
+/* Hamburger */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  background: transparent;
+  padding: 4px;
+}
+
+.hamburger span {
+  display: block;
+  width: 24px;
+  height: 1.5px;
+  background: var(--cream);
+  transition: all 0.3s;
+  transform-origin: center;
+}
+
+.hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+/* Mobile menu */
+.mobile-menu {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(4,3,10,0.97);
+  z-index: 99;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.mobile-menu.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.mobile-menu a {
+  font-family: var(--serif);
+  font-size: 36px;
+  font-weight: 400;
+  color: var(--cream);
+  letter-spacing: 0.05em;
+  transition: color 0.25s;
+}
+
+.mobile-menu a:hover { color: var(--gold); font-style: italic; }
+
+/* Gold rule */
+.gold-rule {
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold), transparent);
+  margin: 0 auto;
+}
+
+/* ════════════════════════════════════════
+   HERO
+════════════════════════════════════════ */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 10vh;
+  overflow: hidden;
+}
+
+/* Felt table background */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 70% at 60% 55%, rgba(11,31,19,0.85) 0%, transparent 70%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, var(--navy) 0%, var(--void) 70%);
+}
+
+/* Ambient casino lights */
+.hero-bg::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(ellipse, rgba(200,164,74,0.04) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Suit watermarks */
+.hero-suits {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-suit {
+  position: absolute;
+  font-size: clamp(80px, 15vw, 200px);
+  opacity: 0.022;
+  color: var(--cream);
+  font-family: var(--serif);
+  line-height: 1;
+}
+
+.suit-1 { top: 5%; left: -2%; transform: rotate(-15deg); }
+.suit-2 { top: 20%; right: -3%; transform: rotate(12deg); color: var(--crimson); opacity: 0.03; }
+.suit-3 { bottom: 10%; left: 5%; transform: rotate(8deg); }
+.suit-4 { bottom: -5%; right: 10%; transform: rotate(-20deg); color: var(--crimson); opacity: 0.025; }
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 1300px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 0 5%;
+  padding-top: 120px;
+}
+
+.hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.8s ease 0.2s forwards;
+}
+
+.hero-eyebrow::before {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 1px;
+  background: var(--gold);
+  flex-shrink: 0;
+}
+
+.hero-headline {
+  font-family: var(--serif);
+  font-size: clamp(44px, 7.5vw, 110px);
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  color: var(--cream);
+  margin-bottom: 24px;
+  opacity: 0;
+  transform: translateY(25px);
+  animation: fadeUp 0.9s ease 0.35s forwards;
+}
+
+.hero-headline em {
+  font-style: italic;
+  color: var(--gold-light);
+  display: block;
+}
+
+.hero-sub {
+  font-family: var(--serif2);
+  font-size: clamp(16px, 2vw, 22px);
+  font-weight: 300;
+  line-height: 1.65;
+  color: var(--mist);
+  max-width: 540px;
+  margin-bottom: 52px;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.9s ease 0.5s forwards;
+}
+
+.hero-ctas {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.9s ease 0.65s forwards;
+}
+
+.btn-primary {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 16px 36px;
+  background: var(--crimson);
+  color: var(--cream);
+  border: 1px solid rgba(200,164,74,0.4);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.35s;
+}
+
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(200,164,74,0.12), transparent);
+  transition: left 0.5s;
+}
+
+.btn-primary:hover { box-shadow: 0 0 30px rgba(122,21,21,0.4), 0 0 60px rgba(122,21,21,0.1); border-color: var(--gold); }
+.btn-primary:hover::after { left: 100%; }
+
+.btn-ghost {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 16px 36px;
+  background: transparent;
+  color: var(--cream);
+  border: 1px solid rgba(245,237,216,0.2);
+  transition: all 0.35s;
+}
+
+.btn-ghost:hover { border-color: var(--gold-light); color: var(--gold-light); background: rgba(200,164,74,0.04); }
+
+/* Table indicator floating card */
+.hero-live {
+  position: absolute;
+  top: 50%;
+  right: 5%;
+  transform: translateY(-50%);
+  background: rgba(8,5,20,0.8);
+  border: 1px solid rgba(200,164,74,0.3);
+  backdrop-filter: blur(12px);
+  padding: 20px 24px;
+  min-width: 200px;
+  opacity: 0;
+  transform: translateY(-50%) translateX(20px);
+  animation: fadeLeft 0.9s ease 0.9s forwards;
+}
+
+.hero-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4CAF50;
+  box-shadow: 0 0 8px #4CAF50, 0 0 16px rgba(76,175,80,0.4);
+  display: inline-block;
+  animation: pulse-green 2s infinite;
+  margin-right: 8px;
+}
+
+.hero-live-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #4CAF50;
+  margin-bottom: 10px;
+}
+
+.hero-live-game {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--cream);
+  margin-bottom: 4px;
+}
+
+.hero-live-meta {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--mist);
+  letter-spacing: 0.1em;
+}
+
+/* Scroll cue */
+.hero-scroll {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  animation: fadeIn 1s ease 1.2s forwards;
+}
+
+.scroll-line {
+  width: 1px;
+  height: 48px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+.scroll-text {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(200,164,74,0.5);
+}
+
+/* ════════════════════════════════════════
+   TICKER
+════════════════════════════════════════ */
+.ticker {
+  background: var(--crimson);
+  border-top: 1px solid rgba(200,164,74,0.2);
+  border-bottom: 1px solid rgba(200,164,74,0.2);
+  padding: 14px 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.ticker::before, .ticker::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 80px;
+  z-index: 1;
+}
+
+.ticker::before { left: 0; background: linear-gradient(to right, var(--crimson), transparent); }
+.ticker::after { right: 0; background: linear-gradient(to left, var(--crimson), transparent); }
+
+.ticker-track {
+  display: flex;
+  gap: 0;
+  animation: ticker 30s linear infinite;
+  width: max-content;
+}
+
+.ticker-item {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 28px;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(245,237,216,0.7);
+}
+
+.ticker-suit {
+  color: var(--gold-pale);
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+/* ════════════════════════════════════════
+   MANIFESTO
+════════════════════════════════════════ */
+.manifesto {
+  position: relative;
+  padding: 120px 5%;
+  background:
+    radial-gradient(ellipse 70% 80% at 30% 50%, rgba(11,31,19,0.7) 0%, transparent 70%),
+    var(--deep);
+  overflow: hidden;
+}
+
+.manifesto::before {
+  content: '♠';
+  position: absolute;
+  right: -2%;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 30vw;
+  opacity: 0.018;
+  color: var(--cream);
+  pointer-events: none;
+  line-height: 1;
+}
+
+.manifesto-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 80px;
+  align-items: center;
+}
+
+.manifesto-left .section-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.manifesto-left .section-tag::before {
+  content: '';
+  display: block;
+  width: 24px;
+  height: 1px;
+  background: var(--gold);
+}
+
+.manifesto-left h2 {
+  font-family: var(--serif);
+  font-size: clamp(36px, 4.5vw, 64px);
+  font-weight: 900;
+  line-height: 1.0;
+  letter-spacing: -0.02em;
+  color: var(--cream);
+  margin-bottom: 32px;
+}
+
+.manifesto-left h2 em {
+  font-style: italic;
+  color: var(--gold-light);
+}
+
+.manifesto-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 48px;
+  padding-top: 48px;
+  border-top: 1px solid rgba(200,164,74,0.2);
+}
+
+.manifesto-stat-num {
+  font-family: var(--serif);
+  font-size: 52px;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.manifesto-stat-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mist);
+  margin-top: 6px;
+}
+
+.manifesto-right blockquote {
+  font-family: var(--serif);
+  font-size: clamp(22px, 3vw, 36px);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--cream);
+  position: relative;
+  padding-left: 40px;
+}
+
+.manifesto-right blockquote::before {
+  content: '"';
+  position: absolute;
+  left: 0;
+  top: -10px;
+  font-size: 80px;
+  color: var(--gold);
+  opacity: 0.4;
+  font-family: var(--serif);
+  line-height: 1;
+}
+
+.manifesto-right p {
+  margin-top: 32px;
+  font-family: var(--serif2);
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--mist);
+  font-weight: 300;
+}
+
+.manifesto-right p strong { color: var(--cream); font-weight: 400; }
+
+/* ════════════════════════════════════════
+   SECTION COMMON
+════════════════════════════════════════ */
+.section-header {
+  text-align: center;
+  margin-bottom: 64px;
+}
+
+.section-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-family: var(--serif);
+  font-size: clamp(32px, 4vw, 56px);
+  font-weight: 700;
+  color: var(--cream);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.section-title em { font-style: italic; color: var(--gold-light); }
+
+/* ════════════════════════════════════════
+   LOCATIONS
+════════════════════════════════════════ */
+.locations {
+  padding: 120px 5%;
+  background: var(--void);
+  position: relative;
+}
+
+.locations::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(200,164,74,0.3), transparent);
+}
+
+.locations-grid {
+  max-width: 1300px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+
+.location-card {
+  position: relative;
+  padding: 56px 48px;
+  background: var(--navy);
+  border: 1px solid rgba(200,164,74,0.12);
+  overflow: hidden;
+  transition: border-color 0.4s, box-shadow 0.4s;
+  cursor: pointer;
+}
+
+.location-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(to right, var(--gold), var(--gold-light), var(--gold));
+  transform: scaleX(0);
+  transition: transform 0.4s ease;
+}
+
+.location-card:hover { border-color: rgba(200,164,74,0.35); box-shadow: 0 0 60px rgba(200,164,74,0.04); }
+.location-card:hover::before { transform: scaleX(1); }
+
+.location-felt {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 80% at 80% 80%, rgba(11,31,19,0.4) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.location-status {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-dot.open { background: #4CAF50; box-shadow: 0 0 8px #4CAF50; }
+.status-dot.soon { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+
+.location-city {
+  font-family: var(--serif);
+  font-size: clamp(48px, 6vw, 80px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  color: var(--cream);
+  margin-bottom: 8px;
+}
+
+.location-hood {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mist);
+  margin-bottom: 32px;
+}
+
+.location-sep {
+  width: 40px;
+  height: 1px;
+  background: var(--gold);
+  margin-bottom: 24px;
+  opacity: 0.5;
+}
+
+.location-desc {
+  font-family: var(--serif2);
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--mist);
+  margin-bottom: 32px;
+  font-weight: 300;
+  max-width: 380px;
+}
+
+.location-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 40px;
+}
+
+.location-tag {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border: 1px solid rgba(200,164,74,0.25);
+  color: rgba(200,164,74,0.7);
+}
+
+.btn-location {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 14px 28px;
+  transition: all 0.3s;
+}
+
+.btn-location.primary {
+  background: var(--crimson);
+  color: var(--cream);
+  border: 1px solid rgba(200,164,74,0.3);
+}
+
+.btn-location.primary:hover { box-shadow: 0 0 30px rgba(122,21,21,0.35); border-color: var(--gold); }
+
+.btn-location.outline {
+  background: transparent;
+  color: var(--cream);
+  border: 1px solid rgba(245,237,216,0.2);
+}
+
+.btn-location.outline:hover { border-color: var(--gold-light); color: var(--gold-light); }
+
+.location-number {
+  position: absolute;
+  bottom: 40px;
+  right: 40px;
+  font-family: var(--serif);
+  font-size: 140px;
+  font-weight: 900;
+  color: rgba(255,255,255,0.025);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ════════════════════════════════════════
+   EVENTS
+════════════════════════════════════════ */
+.events {
+  padding: 120px 5%;
+  background: linear-gradient(180deg, var(--void) 0%, var(--navy) 50%, var(--void) 100%);
+  position: relative;
+}
+
+.events-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+.events-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 3px;
+}
+
+.event-card {
+  background: rgba(13,23,38,0.8);
+  border: 1px solid rgba(200,164,74,0.1);
+  padding: 36px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.35s, background 0.35s;
+  cursor: pointer;
+}
+
+.event-card:hover {
+  border-color: rgba(200,164,74,0.3);
+  background: rgba(13,23,38,1);
+}
+
+.event-card.featured {
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 48px;
+  min-height: 480px;
+  border-color: rgba(200,164,74,0.2);
+}
+
+.event-featured-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, transparent 30%, rgba(4,3,10,0.95) 85%),
+    radial-gradient(ellipse at 60% 40%, rgba(11,31,19,0.6) 0%, var(--navy) 60%);
+}
+
+.event-felt-pattern {
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(200,164,74,0.02) 0, rgba(200,164,74,0.02) 1px, transparent 1px, transparent 40px),
+    repeating-linear-gradient(90deg, rgba(200,164,74,0.02) 0, rgba(200,164,74,0.02) 1px, transparent 1px, transparent 40px);
+}
+
+.event-content { position: relative; z-index: 2; }
+
+.event-type {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+
+.event-name {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--cream);
+  margin-bottom: 16px;
+}
+
+.event-card.featured .event-name { font-size: 36px; margin-bottom: 20px; }
+
+.event-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.event-meta-item {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--mist);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.event-meta-icon { color: var(--gold); font-size: 10px; }
+
+.spots-bar {
+  height: 2px;
+  background: rgba(255,255,255,0.06);
+  position: relative;
+  margin-top: 16px;
+  overflow: hidden;
+}
+
+.spots-fill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  background: linear-gradient(to right, var(--gold), var(--gold-light));
+  transition: width 1s ease;
+}
+
+.spots-label {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.15em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+
+.event-cta-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.btn-event-primary {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 12px 24px;
+  background: var(--crimson);
+  color: var(--cream);
+  border: 1px solid rgba(200,164,74,0.3);
+  transition: all 0.3s;
+}
+
+.btn-event-primary:hover { box-shadow: 0 0 24px rgba(122,21,21,0.4); border-color: var(--gold); }
+
+.btn-event-ghost {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 12px 20px;
+  background: transparent;
+  color: var(--cream);
+  border: 1px solid rgba(245,237,216,0.15);
+  transition: all 0.3s;
+}
+
+.btn-event-ghost:hover { border-color: var(--gold-light); color: var(--gold-light); }
+
+.event-badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border: 1px solid;
+  margin-top: 16px;
+}
+
+.badge-circuit { color: var(--gold); border-color: rgba(200,164,74,0.4); }
+
+/* ════════════════════════════════════════
+   THE PASS
+════════════════════════════════════════ */
+.pass {
+  padding: 120px 5%;
+  background: var(--void);
+  position: relative;
+  overflow: hidden;
+}
+
+.pass::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(200,164,74,0.3), transparent);
+}
+
+.pass::after {
+  content: '';
+  position: absolute;
+  bottom: -20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 800px;
+  height: 800px;
+  background: radial-gradient(ellipse, rgba(122,21,21,0.04) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.pass-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.pass-sub {
+  text-align: right;
+  font-family: var(--serif2);
+  font-size: 15px;
+  color: var(--mist);
+  max-width: 380px;
+  line-height: 1.7;
+  font-weight: 300;
+}
+
+.pass-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 64px;
+}
+
+.pass-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+
+.pass-card {
+  background: var(--navy);
+  border: 1px solid rgba(200,164,74,0.1);
+  padding: 44px 36px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.35s;
+}
+
+.pass-card.featured {
+  background: linear-gradient(180deg, rgba(92,13,13,0.3) 0%, var(--navy) 60%);
+  border-color: rgba(200,164,74,0.3);
+}
+
+.pass-card.featured::before {
+  content: 'MOST POPULAR';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  background: var(--crimson);
+  color: var(--gold-pale);
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.25em;
+  text-align: center;
+  padding: 7px;
+}
+
+.pass-card:not(.featured):hover { border-color: rgba(200,164,74,0.25); }
+
+.pass-tier-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 18px;
+  margin-top: 16px;
+}
+
+.pass-name {
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--cream);
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+
+.pass-tagline {
+  font-family: var(--serif2);
+  font-size: 14px;
+  color: var(--mist);
+  margin-bottom: 28px;
+  line-height: 1.5;
+  font-weight: 300;
+}
+
+.pass-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.pass-currency {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--gold);
+  margin-top: 4px;
+}
+
+.pass-amount {
+  font-family: var(--serif);
+  font-size: 52px;
+  font-weight: 900;
+  color: var(--cream);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.pass-period {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--mist);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pass-divider {
+  height: 1px;
+  background: rgba(200,164,74,0.15);
+  margin: 28px 0;
+}
+
+.pass-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 36px;
+}
+
+.pass-features li {
+  font-family: var(--serif2);
+  font-size: 14px;
+  color: var(--mist);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.5;
+  font-weight: 300;
+}
+
+.pass-features li::before {
+  content: '—';
+  color: var(--gold);
+  font-family: var(--mono);
+  font-size: 11px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.pass-features li.hi { color: var(--cream); }
+
+.btn-pass {
+  display: block;
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 16px;
+  text-align: center;
+  transition: all 0.35s;
+}
+
+.btn-pass.solid {
+  background: var(--crimson);
+  color: var(--cream);
+  border: 1px solid rgba(200,164,74,0.35);
+}
+
+.btn-pass.solid:hover { box-shadow: 0 0 30px rgba(122,21,21,0.35); border-color: var(--gold); }
+
+.btn-pass.outline {
+  background: transparent;
+  color: var(--cream);
+  border: 1px solid rgba(245,237,216,0.2);
+}
+
+.btn-pass.outline:hover { border-color: var(--gold-light); color: var(--gold-light); }
+
+/* Cross-city strip */
+.pass-roam {
+  margin-top: 3px;
+  background: var(--navy);
+  border: 1px solid rgba(200,164,74,0.15);
+  padding: 36px 40px;
+  display: flex;
+  align-items: center;
+  gap: 60px;
+}
+
+.pass-roam-text h3 {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+
+.pass-roam-text p {
+  font-family: var(--serif);
+  font-size: clamp(18px, 2vw, 26px);
+  font-weight: 400;
+  color: var(--cream);
+  line-height: 1.4;
+}
+
+.pass-roam-text p em { font-style: italic; color: var(--gold-light); }
+
+.pass-roam-cities {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-shrink: 0;
+}
+
+.pass-roam-city {
+  text-align: center;
+}
+
+.pass-roam-city-name {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--cream);
+}
+
+.pass-roam-city-sub {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--mist);
+  margin-top: 4px;
+}
+
+.pass-roam-connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.roam-line {
+  width: 60px;
+  height: 1px;
+  background: var(--gold);
+}
+
+.roam-label {
+  font-family: var(--mono);
+  font-size: 7px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* ════════════════════════════════════════
+   COMMUNITY TEASER
+════════════════════════════════════════ */
+.community {
+  padding: 120px 5%;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 50%, rgba(11,31,19,0.6) 0%, transparent 70%),
+    var(--deep);
+  position: relative;
+}
+
+.community::before, .community::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(200,164,74,0.2), transparent);
+}
+
+.community::before { top: 0; }
+.community::after { bottom: 0; }
+
+.community-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+
+.community-posts {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.post {
+  background: rgba(13,23,38,0.7);
+  border: 1px solid rgba(200,164,74,0.1);
+  padding: 24px 28px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.post:hover { border-color: rgba(200,164,74,0.28); background: rgba(13,23,38,1); }
+
+.post-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.post-avatar {
+  width: 28px; height: 28px;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.post-handle {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--cream);
+  letter-spacing: 0.05em;
+}
+
+.post-tier {
+  font-family: var(--mono);
+  font-size: 7.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border: 1px solid;
+}
+
+.tier-circuit { color: var(--gold); border-color: rgba(200,164,74,0.4); }
+.tier-house { color: #D4B060; border-color: rgba(212,176,96,0.4); }
+.tier-regular { color: var(--mist); border-color: rgba(200,164,74,0.15); }
+
+.post-city {
+  font-family: var(--mono);
+  font-size: 7.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding: 2px 7px;
+  border: 1px solid rgba(200,164,74,0.3);
+  margin-left: auto;
+}
+
+.post-title {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--cream);
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+
+.post-excerpt {
+  font-family: var(--serif2);
+  font-size: 13px;
+  color: var(--mist);
+  line-height: 1.65;
+  margin-bottom: 12px;
+  font-weight: 300;
+}
+
+.post-actions {
+  display: flex;
+  gap: 20px;
+}
+
+.post-action {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--mist);
+  text-transform: uppercase;
+}
+
+.community-right { position: sticky; top: 100px; }
+
+.community-right .section-tag { margin-bottom: 16px; }
+
+.community-right h2 {
+  font-family: var(--serif);
+  font-size: clamp(28px, 3.5vw, 48px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--cream);
+  margin-bottom: 24px;
+}
+
+.community-right h2 em { font-style: italic; color: var(--gold-light); }
+
+.community-right p {
+  font-family: var(--serif2);
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--mist);
+  font-weight: 300;
+  margin-bottom: 36px;
+}
+
+/* Leaderboard mini */
+.leaderboard-mini {
+  background: rgba(13,23,38,0.8);
+  border: 1px solid rgba(200,164,74,0.15);
+  padding: 24px;
+  margin-bottom: 3px;
+}
+
+.lb-title {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(200,164,74,0.15);
+}
+
+.lb-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+
+.lb-rank {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 700;
+  width: 24px;
+  flex-shrink: 0;
+}
+
+.lb-rank.gold { color: var(--gold); }
+.lb-rank.silver { color: #A0A8B0; }
+.lb-rank.bronze { color: #C87840; }
+.lb-rank.muted { color: var(--mist); }
+
+.lb-name { font-family: var(--mono); font-size: 10px; color: var(--cream); flex: 1; letter-spacing: 0.05em; }
+.lb-city { font-family: var(--mono); font-size: 8px; color: var(--mist); letter-spacing: 0.1em; text-transform: uppercase; }
+.lb-pts { font-family: var(--mono); font-size: 10px; color: var(--mist); }
+
+/* ════════════════════════════════════════
+   FOOTER
+════════════════════════════════════════ */
+.footer {
+  padding: 80px 5% 48px;
+  background: var(--void);
+  border-top: 1px solid rgba(200,164,74,0.12);
+  position: relative;
+}
+
+.footer::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 5%; right: 5%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(200,164,74,0.3), transparent);
+}
+
+.footer-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+.footer-top {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 60px;
+  margin-bottom: 64px;
+}
+
+.footer-brand {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--cream);
+  letter-spacing: 0.04em;
+  margin-bottom: 16px;
+}
+
+.footer-brand em { font-style: italic; color: var(--gold); }
+
+.footer-desc {
+  font-family: var(--serif2);
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--mist);
+  font-weight: 300;
+  margin-bottom: 28px;
+  max-width: 300px;
+}
+
+.footer-social {
+  display: flex;
+  gap: 12px;
+}
+
+.footer-social-link {
+  width: 36px; height: 36px;
+  border: 1px solid rgba(200,164,74,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--serif);
+  font-size: 14px;
+  color: var(--mist);
+  transition: all 0.3s;
+}
+
+.footer-social-link:hover { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 12px rgba(200,164,74,0.1); }
+
+.footer-col-title {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+
+.footer-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-links a {
+  font-family: var(--serif2);
+  font-size: 15px;
+  color: var(--mist);
+  font-weight: 300;
+  transition: color 0.25s;
+}
+
+.footer-links a:hover { color: var(--gold-light); }
+
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 28px;
+  border-top: 1px solid rgba(200,164,74,0.1);
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.footer-copy {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: rgba(200,164,74,0.4);
+  text-transform: uppercase;
+}
+
+.footer-suits {
+  font-size: 14px;
+  letter-spacing: 0.3em;
+  opacity: 0.25;
+  color: var(--cream);
+}
+
+/* ════════════════════════════════════════
+   ANIMATIONS
+════════════════════════════════════════ */
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeLeft {
+  to { opacity: 1; transform: translateY(-50%) translateX(0); }
+}
+
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(0.8); }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+
+@keyframes pulse-green {
+  0%, 100% { box-shadow: 0 0 8px #4CAF50; }
+  50% { box-shadow: 0 0 16px #4CAF50, 0 0 24px rgba(76,175,80,0.4); }
+}
+
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+/* Reveal animations */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ════════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .events-grid { grid-template-columns: 1fr 1fr; }
+  .event-card.featured { grid-row: auto; grid-column: 1 / -1; }
+  .pass-grid { grid-template-columns: 1fr 1fr; }
+  .pass-grid .pass-card:last-child { grid-column: 1 / -1; }
+  .footer-top { grid-template-columns: 1fr 1fr; gap: 40px; }
+  .manifesto-inner { gap: 48px; }
+}
+
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .btn-nav { display: none; }
+  .hamburger { display: flex; }
+  .mobile-menu { display: flex; }
+
+  .hero-live { display: none; }
+
+  .manifesto-inner { grid-template-columns: 1fr; gap: 48px; }
+  .manifesto-stats { grid-template-columns: repeat(3, 1fr); }
+
+  .locations-grid { grid-template-columns: 1fr; }
+  .location-card { padding: 40px 32px; }
+
+  .events-grid { grid-template-columns: 1fr; }
+
+  .pass-header-row { flex-direction: column; align-items: flex-start; gap: 20px; }
+  .pass-sub { text-align: left; }
+  .pass-grid { grid-template-columns: 1fr; }
+  .pass-grid .pass-card:last-child { grid-column: auto; }
+
+  .pass-roam { flex-direction: column; gap: 32px; padding: 28px 24px; }
+
+  .community-inner { grid-template-columns: 1fr; }
+  .community-right { position: static; }
+
+  .footer-top { grid-template-columns: 1fr; gap: 36px; }
+  .footer-bottom { flex-direction: column; text-align: center; }
+
+  .hero-headline { font-size: clamp(40px, 11vw, 70px); }
+}
+
+@media (max-width: 480px) {
+  .hero-ctas { flex-direction: column; }
+  .btn-primary, .btn-ghost { width: 100%; text-align: center; }
+  .manifesto-stats { grid-template-columns: 1fr 1fr; }
+  .manifesto-stat-num { font-size: 40px; }
+}
+
+/* ════════════════════════════════════════
+   UTILITY
+════════════════════════════════════════ */
+.container {
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     PRELOADER
+══════════════════════════════════════ -->
+<div id="preloader">
+  <canvas id="poker-canvas"></canvas>
+  <div class="preloader-brand" id="preloader-brand">
+    <div class="preloader-logo">Check<em>Raise</em></div>
+    <div class="preloader-tagline">India's Finest Poker Experience</div>
+  </div>
+  <button class="preloader-skip" id="preloader-skip">Skip Intro</button>
+</div>
+
+<!-- ══════════════════════════════════════
+     MOBILE MENU
+══════════════════════════════════════ -->
+<nav class="mobile-menu" id="mobile-menu">
+  <a href="#locations" onclick="closeMobile()">Locations</a>
+  <a href="#events" onclick="closeMobile()">Events</a>
+  <a href="#pass" onclick="closeMobile()">The Pass</a>
+  <a href="#community" onclick="closeMobile()">Community</a>
+  <a href="#pass" onclick="closeMobile()" style="color:var(--gold);font-style:italic;">Request Access</a>
+</nav>
+
+<!-- ══════════════════════════════════════
+     NAVIGATION
+══════════════════════════════════════ -->
+<nav class="nav" id="main-nav">
+  <a href="#" class="nav-logo">Check<em>Raise</em></a>
+
+  <ul class="nav-links">
+    <li><a href="#locations">Locations</a></li>
+    <li><a href="#events">Events</a></li>
+    <li><a href="#pass">The Pass</a></li>
+    <li><a href="#community">Community</a></li>
+    <li><a href="#">The Read</a></li>
+  </ul>
+
+  <div class="nav-right">
+    <button class="btn-nav" onclick="document.getElementById('pass').scrollIntoView({behavior:'smooth'})">Request Access</button>
+    <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════
+     HERO
+══════════════════════════════════════ -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-suits">
+    <span class="hero-suit suit-1">♠</span>
+    <span class="hero-suit suit-2">♥</span>
+    <span class="hero-suit suit-3">♣</span>
+    <span class="hero-suit suit-4">♦</span>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">Delhi · Bangalore · India</div>
+    <h1 class="hero-headline">
+      Where India's<br>
+      <em>Finest Play.</em>
+    </h1>
+    <p class="hero-sub">A members' club built for the player who demands more. The table is waiting. The question is whether you're ready to sit at it.</p>
+    <div class="hero-ctas">
+      <button class="btn-primary" onclick="document.getElementById('pass').scrollIntoView({behavior:'smooth'})">Request Access</button>
+      <button class="btn-ghost" onclick="document.getElementById('locations').scrollIntoView({behavior:'smooth'})">View Locations</button>
+    </div>
+  </div>
+
+  <!-- Live game indicator -->
+  <div class="hero-live" id="hero-live">
+    <div class="hero-live-label"><span class="hero-live-dot"></span>Live Tonight</div>
+    <div class="hero-live-game">Thursday Bounty</div>
+    <div class="hero-live-meta">₹1,500 entry · 3 seats remaining</div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <div class="scroll-text">Scroll</div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     TICKER
+══════════════════════════════════════ -->
+<div class="ticker">
+  <div class="ticker-track" id="ticker-track">
+    <span class="ticker-item"><span class="ticker-suit">♠</span> Thursday Bounty Night — Delhi — 7 Seats Left</span>
+    <span class="ticker-item"><span class="ticker-suit">♥</span> Delhi Open Series Round III — May 17</span>
+    <span class="ticker-item"><span class="ticker-suit">♣</span> Bangalore Club Opening — June 2025</span>
+    <span class="ticker-item"><span class="ticker-suit">♦</span> House Invitational — Circuit+ Members Only</span>
+    <span class="ticker-item"><span class="ticker-suit">♠</span> 1,240 Members Across 2 Cities</span>
+    <span class="ticker-item"><span class="ticker-suit">♥</span> Learn In A Night — Beginner Tables — Wed 7PM</span>
+    <span class="ticker-item"><span class="ticker-suit">♣</span> Thursday Bounty Night — Delhi — 7 Seats Left</span>
+    <span class="ticker-item"><span class="ticker-suit">♦</span> Delhi Open Series Round III — May 17</span>
+    <span class="ticker-item"><span class="ticker-suit">♠</span> Bangalore Club Opening — June 2025</span>
+    <span class="ticker-item"><span class="ticker-suit">♥</span> House Invitational — Circuit+ Members Only</span>
+    <span class="ticker-item"><span class="ticker-suit">♣</span> 1,240 Members Across 2 Cities</span>
+    <span class="ticker-item"><span class="ticker-suit">♦</span> Learn In A Night — Beginner Tables — Wed 7PM</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MANIFESTO
+══════════════════════════════════════ -->
+<section class="manifesto">
+  <div class="manifesto-inner">
+    <div class="manifesto-left reveal">
+      <div class="section-tag">Our Story</div>
+      <h2>The game<br>got <em>stuck.</em></h2>
+      <div class="manifesto-stats">
+        <div>
+          <div class="manifesto-stat-num">2</div>
+          <div class="manifesto-stat-label">Clubs Open</div>
+        </div>
+        <div>
+          <div class="manifesto-stat-num">400+</div>
+          <div class="manifesto-stat-label">Members</div>
+        </div>
+        <div>
+          <div class="manifesto-stat-num">∞</div>
+          <div class="manifesto-stat-label">Good games ahead</div>
+        </div>
+      </div>
+    </div>
+    <div class="manifesto-right reveal reveal-delay-2">
+      <blockquote>Poker in India was treated like a secret. We think it deserves a stage.</blockquote>
+      <p>Dimly lit rooms. Hushed tones. A game that built entire philosophies of decision-making, risk, and reading people — reduced to a back-room activity nobody talked about. <strong>We're done with that.</strong></p>
+      <p style="margin-top:16px;">CheckRaise was built for a new class of player. The analyst who thinks in expected value. The startup founder who reads people for a living. The person who found poker when online rooms closed and discovered something unexpected: <strong>it's the most interesting skill game alive.</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     LOCATIONS
+══════════════════════════════════════ -->
+<section class="locations" id="locations">
+  <div class="container" style="margin-bottom:56px;">
+    <div class="section-header reveal">
+      <div class="section-tag">Our Clubs</div>
+      <h2 class="section-title">Find Your <em>Table</em></h2>
+    </div>
+  </div>
+
+  <div class="locations-grid reveal" style="max-width:1300px;margin:0 auto;">
+    <!-- Delhi -->
+    <div class="location-card">
+      <div class="location-felt"></div>
+      <div class="location-status">
+        <span class="status-dot open"></span>
+        <span style="color:#4CAF50;font-family:var(--mono);font-size:9px;letter-spacing:0.2em;">Now Open</span>
+      </div>
+      <div class="location-city">Delhi</div>
+      <div class="location-hood">Hauz Khas Village</div>
+      <div class="location-sep"></div>
+      <p class="location-desc">Our flagship. A converted heritage space in HKV — 12 tables, a full bar program, and the kind of crowd that keeps games interesting past 3am.</p>
+      <div class="location-tags">
+        <span class="location-tag">12 Tables</span>
+        <span class="location-tag">Full Bar</span>
+        <span class="location-tag">MTT Weekly</span>
+        <span class="location-tag">Cash Daily</span>
+      </div>
+      <a href="#pass" class="btn-location primary">Book a Seat</a>
+      <div class="location-number">01</div>
+    </div>
+
+    <!-- Bangalore -->
+    <div class="location-card">
+      <div class="location-felt"></div>
+      <div class="location-status">
+        <span class="status-dot soon"></span>
+        <span style="color:var(--gold);font-family:var(--mono);font-size:9px;letter-spacing:0.2em;">Opening June '25</span>
+      </div>
+      <div class="location-city">Bangalore</div>
+      <div class="location-hood">Indiranagar</div>
+      <div class="location-sep"></div>
+      <p class="location-desc">Designed for the startup city. Indiranagar's sharpest new space — 10 tables, a standing rail, and a private room for serious cash games.</p>
+      <div class="location-tags">
+        <span class="location-tag">10 Tables</span>
+        <span class="location-tag">Cocktail Bar</span>
+        <span class="location-tag">Private Room</span>
+      </div>
+      <a href="#pass" class="btn-location outline">Join Waitlist</a>
+      <div class="location-number">02</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     EVENTS
+══════════════════════════════════════ -->
+<section class="events" id="events">
+  <div class="events-inner">
+    <div class="section-header reveal" style="margin-bottom:48px;">
+      <div class="section-tag">What's On</div>
+      <h2 class="section-title">Events &amp; <em>Game Nights</em></h2>
+    </div>
+
+    <div class="events-grid reveal">
+      <!-- Featured -->
+      <div class="event-card featured">
+        <div class="event-featured-bg"></div>
+        <div class="event-felt-pattern"></div>
+        <div class="event-content">
+          <div class="event-type">🏆 Monthly Flagship · Delhi</div>
+          <div class="event-name">The Delhi Open<br>Series — Round III</div>
+          <div class="event-meta">
+            <div class="event-meta-item"><span class="event-meta-icon">◷</span> Sat 17 May · 7:00 PM</div>
+            <div class="event-meta-item"><span class="event-meta-icon">◈</span> ₹3,500 buy-in</div>
+            <div class="event-meta-item"><span class="event-meta-icon">◉</span> MTT · 60 seats</div>
+          </div>
+          <div class="spots-bar"><div class="spots-fill" style="width:78%"></div></div>
+          <div class="spots-label">13 spots remaining</div>
+          <div class="event-cta-row">
+            <button class="btn-event-primary">Reserve My Seat</button>
+            <button class="btn-event-ghost">Details</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="event-card">
+        <div class="event-content">
+          <div class="event-type">Weekly · Cash Game</div>
+          <div class="event-name">Thursday<br>Bounty Night</div>
+          <div class="event-meta">
+            <div class="event-meta-item"><span class="event-meta-icon">◷</span> Thu · 8:00 PM</div>
+            <div class="event-meta-item"><span class="event-meta-icon">◈</span> ₹1,500</div>
+          </div>
+          <div class="spots-bar"><div class="spots-fill" style="width:88%"></div></div>
+          <div class="spots-label">3 spots left</div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="event-card">
+        <div class="event-content">
+          <div class="event-type">Workshop · Beginner</div>
+          <div class="event-name">Learn In<br>a Night</div>
+          <div class="event-meta">
+            <div class="event-meta-item"><span class="event-meta-icon">◷</span> Wed · 7:00 PM</div>
+            <div class="event-meta-item"><span class="event-meta-icon">◈</span> ₹750</div>
+          </div>
+          <div class="spots-bar"><div class="spots-fill" style="width:40%"></div></div>
+          <div class="spots-label">12 spots available</div>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="event-card">
+        <div class="event-content">
+          <div class="event-type">Social Drop</div>
+          <div class="event-name">Cocktails<br>&amp; Cards</div>
+          <div class="event-meta">
+            <div class="event-meta-item"><span class="event-meta-icon">◷</span> Fri · 9:00 PM</div>
+            <div class="event-meta-item"><span class="event-meta-icon">◈</span> Members Free</div>
+          </div>
+          <div class="spots-bar"><div class="spots-fill" style="width:60%"></div></div>
+          <div class="spots-label">8 spots available</div>
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="event-card">
+        <div class="event-content">
+          <div class="event-type">Members Only</div>
+          <div class="event-name">House<br>Invitational</div>
+          <div class="event-meta">
+            <div class="event-meta-item"><span class="event-meta-icon">◷</span> Sun · 6:00 PM</div>
+            <div class="event-meta-item"><span class="event-meta-icon">◈</span> Invite Only</div>
+          </div>
+          <div class="event-badge badge-circuit">Circuit Pass Required</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     THE PASS
+══════════════════════════════════════ -->
+<section class="pass" id="pass">
+  <div class="pass-inner">
+    <div class="pass-header-row reveal">
+      <div>
+        <div class="section-tag">Membership</div>
+        <h2 class="section-title">The <em>Pass</em></h2>
+      </div>
+      <p class="pass-sub">One pass. Every city. Play in Delhi on Monday, resume in Bangalore on Friday.</p>
+    </div>
+
+    <div class="pass-grid reveal">
+      <!-- Regular -->
+      <div class="pass-card">
+        <div class="pass-tier-label">Tier 01</div>
+        <div class="pass-name">The Regular</div>
+        <div class="pass-tagline">Single-city access. Everything you need to start playing seriously.</div>
+        <div class="pass-price-row">
+          <span class="pass-currency">₹</span>
+          <span class="pass-amount">2,500</span>
+          <span class="pass-period">/mo</span>
+        </div>
+        <div class="pass-divider"></div>
+        <ul class="pass-features">
+          <li>Single city access</li>
+          <li>8 table-time credits/month</li>
+          <li>Community forum access</li>
+          <li>Priority event booking</li>
+          <li>Ace Points every session</li>
+          <li>Pause up to 30 days/year</li>
+        </ul>
+        <button class="btn-pass outline">Get The Regular</button>
+      </div>
+
+      <!-- Circuit (featured) -->
+      <div class="pass-card featured">
+        <div class="pass-tier-label">Tier 02</div>
+        <div class="pass-name">The Circuit</div>
+        <div class="pass-tagline">All-city access. Your pass travels when you do.</div>
+        <div class="pass-price-row">
+          <span class="pass-currency">₹</span>
+          <span class="pass-amount">4,200</span>
+          <span class="pass-period">/mo</span>
+        </div>
+        <div class="pass-divider"></div>
+        <ul class="pass-features">
+          <li class="hi">Unlimited access — all cities</li>
+          <li class="hi">Resume across cities seamlessly</li>
+          <li>Unlimited table-time credits</li>
+          <li>2 guest passes per month</li>
+          <li>Full community + Members-only</li>
+          <li>48hr early event access</li>
+          <li>2× Ace Points multiplier</li>
+        </ul>
+        <button class="btn-pass solid">Get The Circuit</button>
+      </div>
+
+      <!-- House Player -->
+      <div class="pass-card">
+        <div class="pass-tier-label">Tier 03</div>
+        <div class="pass-name">House Player</div>
+        <div class="pass-tagline">By invitation. For players who are part of what this place is becoming.</div>
+        <div class="pass-price-row">
+          <span class="pass-currency">₹</span>
+          <span class="pass-amount">7,500</span>
+          <span class="pass-period">/mo</span>
+        </div>
+        <div class="pass-divider"></div>
+        <ul class="pass-features">
+          <li class="hi">Everything in Circuit</li>
+          <li class="hi">Named seat at House Invitational</li>
+          <li class="hi">House Player badge — community</li>
+          <li>4 guest passes per month</li>
+          <li>Private hand history sessions</li>
+          <li>First access to new cities</li>
+          <li>3× Ace Points multiplier</li>
+        </ul>
+        <button class="btn-pass outline">Apply for Invite</button>
+      </div>
+    </div>
+
+    <!-- Cross-city strip -->
+    <div class="pass-roam reveal">
+      <div class="pass-roam-text">
+        <h3>How City-Roaming Works</h3>
+        <p>Play in Delhi on Monday.<br>Resume in <em>Bangalore</em> on Friday.</p>
+      </div>
+      <div class="pass-roam-cities">
+        <div class="pass-roam-city">
+          <div class="pass-roam-city-name">Delhi</div>
+          <div class="pass-roam-city-sub">HKV</div>
+        </div>
+        <div class="pass-roam-connector">
+          <div class="roam-line"></div>
+          <div class="roam-label">Circuit</div>
+          <div class="roam-line"></div>
+        </div>
+        <div class="pass-roam-city">
+          <div class="pass-roam-city-name">Bangalore</div>
+          <div class="pass-roam-city-sub">Indiranagar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     COMMUNITY
+══════════════════════════════════════ -->
+<section class="community" id="community">
+  <div class="community-inner">
+    <!-- Posts feed -->
+    <div class="community-posts reveal">
+      <!-- Post 1 -->
+      <div class="post">
+        <div class="post-header">
+          <div class="post-avatar" style="background:linear-gradient(135deg,#4A2A0A,#2A1008);">RR</div>
+          <div class="post-handle">@riverrunner</div>
+          <span class="post-tier tier-circuit">Circuit</span>
+          <span class="post-city">Delhi</span>
+        </div>
+        <div class="post-title">River check-raise with the nut flush — genius or spew?</div>
+        <div class="post-excerpt">UTG opens, I flat on the BTN with 87s. Flop 6♠ 5♠ 2♥ — multiway. Turn 4♠ gives me the nuts. He bets 2/3 pot, I call. River 9♦ he fires again...</div>
+        <div class="post-actions">
+          <span class="post-action">▲ 47</span>
+          <span class="post-action">💬 24 replies</span>
+          <span class="post-action">↗ Share</span>
+        </div>
+      </div>
+
+      <!-- Post 2 -->
+      <div class="post">
+        <div class="post-header">
+          <div class="post-avatar" style="background:linear-gradient(135deg,#1A1A50,#0A0A30);">PP</div>
+          <div class="post-handle">@PokerPilgrim</div>
+          <span class="post-tier tier-house">House Player</span>
+          <span class="post-city">Bangalore</span>
+        </div>
+        <div class="post-title">90 days of serious study — what actually moved the needle</div>
+        <div class="post-excerpt">Dropped ₹400 on solver subscriptions. Read Theory of Poker twice. Ran 10k hands of cash game data. Here's the honest breakdown of what changed my winrate...</div>
+        <div class="post-actions">
+          <span class="post-action">▲ 91</span>
+          <span class="post-action">💬 41 replies</span>
+          <span class="post-action">↗ Share</span>
+        </div>
+      </div>
+
+      <!-- Post 3 -->
+      <div class="post">
+        <div class="post-header">
+          <div class="post-avatar" style="background:linear-gradient(135deg,#1A3A1A,#0A200A);">AC</div>
+          <div class="post-handle">@ACEstreet</div>
+          <span class="post-tier tier-regular">Regular</span>
+          <span class="post-city">Bangalore</span>
+        </div>
+        <div class="post-title">First time at Check Raise Bangalore — honest review</div>
+        <div class="post-excerpt">Walked in not knowing what to expect. The space hits different from every poker room I've been to. Proper lighting, sharp dealer, great crowd...</div>
+        <div class="post-actions">
+          <span class="post-action">▲ 34</span>
+          <span class="post-action">💬 18 replies</span>
+          <span class="post-action">↗ Share</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right panel -->
+    <div class="community-right reveal reveal-delay-2">
+      <div class="section-tag">The Board</div>
+      <h2>India's first<br><em>real</em> poker<br>community.</h2>
+      <p>No dead forums. No anonymous drama. Real players, real strategy, real city pride. Your handle, your rank, your story.</p>
+      <button class="btn-primary" style="margin-bottom:24px;" onclick="alert('Community coming soon — join the waitlist above.')">Join The Board</button>
+
+      <div class="leaderboard-mini">
+        <div class="lb-title">Delhi Leaderboard — May</div>
+        <div class="lb-row">
+          <span class="lb-rank gold">01</span>
+          <div style="flex:1"><div class="lb-name">@riverrunner</div><div class="lb-city">Delhi · Circuit</div></div>
+          <span class="lb-pts" style="color:var(--gold);">2,840 pts</span>
+        </div>
+        <div class="lb-row">
+          <span class="lb-rank silver">02</span>
+          <div style="flex:1"><div class="lb-name">@PokerPilgrim</div><div class="lb-city">Bangalore · House</div></div>
+          <span class="lb-pts">2,210 pts</span>
+        </div>
+        <div class="lb-row">
+          <span class="lb-rank bronze">03</span>
+          <div style="flex:1"><div class="lb-name">@needlebluff</div><div class="lb-city">Delhi · Circuit</div></div>
+          <span class="lb-pts">1,890 pts</span>
+        </div>
+        <div class="lb-row">
+          <span class="lb-rank muted">04</span>
+          <div style="flex:1"><div class="lb-name">@quietstack</div><div class="lb-city">Delhi · Regular</div></div>
+          <span class="lb-pts">1,450 pts</span>
+        </div>
+        <div class="lb-row">
+          <span class="lb-rank muted">05</span>
+          <div style="flex:1"><div class="lb-name">@ACEstreet</div><div class="lb-city">Bangalore · Regular</div></div>
+          <span class="lb-pts">1,120 pts</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     FOOTER
+══════════════════════════════════════ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand">Check<em>Raise</em></div>
+        <p class="footer-desc">India's finest skill gaming culture. Where sharp minds choose to spend their evenings.</p>
+        <div class="footer-social">
+          <a class="footer-social-link" href="#">♠</a>
+          <a class="footer-social-link" href="#">in</a>
+          <a class="footer-social-link" href="#">ig</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Navigate</div>
+        <ul class="footer-links">
+          <li><a href="#locations">Locations</a></li>
+          <li><a href="#events">Events</a></li>
+          <li><a href="#pass">The Pass</a></li>
+          <li><a href="#community">Community</a></li>
+          <li><a href="#">The Read</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Clubs</div>
+        <ul class="footer-links">
+          <li><a href="#">Delhi — HKV</a></li>
+          <li><a href="#">Bangalore — Indiranagar</a></li>
+          <li><a href="#">Mumbai — Coming Soon</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Legal</div>
+        <ul class="footer-links">
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Play</a></li>
+          <li><a href="#">Responsible Gaming</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 CheckRaise India Pvt. Ltd. — All rights reserved.</div>
+      <div class="footer-suits">♠ ♥ ♦ ♣</div>
+      <div class="footer-copy">Skill gaming only · 18+ · Play responsibly</div>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ══════════════════════════════════════
+     SCRIPTS
+══════════════════════════════════════ -->
+<script>
+// ── CANVAS PRELOADER ANIMATION ──────────────────────────
+(function () {
+  const canvas = document.getElementById('poker-canvas');
+  const ctx    = canvas.getContext('2d');
+  const preloader = document.getElementById('preloader');
+  const brand     = document.getElementById('preloader-brand');
+  const skipBtn   = document.getElementById('preloader-skip');
+
+  // Size canvas
+  function resize() {
+    const maxW = Math.min(window.innerWidth * 0.9, 720);
+    const maxH = window.innerHeight * 0.52;
+    canvas.width  = maxW;
+    canvas.height = maxH;
+  }
+  resize();
+
+  // Colors
+  const C = {
+    felt      : '#0D2018',
+    feltLight : '#163524',
+    rim       : '#2A1A08',
+    gold      : '#C8A44A',
+    goldLight : '#E4C06A',
+    navy      : '#0D1726',
+    cream     : '#F5EDD8',
+    black     : '#04030A',
+    crimson   : '#7A1515',
+  };
+
+  // State
+  let frame  = 0;
+  let done   = false;
+  let raf;
+
+  const W = () => canvas.width;
+  const H = () => canvas.height;
+  const cx = () => W() / 2;
+  const cy = () => H() / 2;
+
+  // Table dimensions
+  const tableRx  = () => W() * 0.42;
+  const tableRy  = () => H() * 0.38;
+
+  // Cards: Royal Flush — 10♠ J♠ Q♠ K♠ A♠
+  const CARDS = [
+    { rank: '10', suit: '♠', color: C.black },
+    { rank: 'J',  suit: '♠', color: C.black },
+    { rank: 'Q',  suit: '♠', color: C.black },
+    { rank: 'K',  suit: '♠', color: C.black },
+    { rank: 'A',  suit: '♠', color: C.black },
+  ];
+
+  const cardW  = () => Math.min(W() * 0.1, 80);
+  const cardH  = () => cardW() * 1.4;
+  const gap    = () => cardW() * 1.2;
+  const totalW = () => cardW() + gap() * 4;
+
+  // Card x positions
+  function cardX(i) { return cx() - totalW() / 2 + i * gap() + cardW() / 2; }
+  const cardY = () => cy() + H() * 0.04;
+
+  // Per-card state
+  const cardState = CARDS.map(() => ({ dealProgress: 0, flipProgress: 0, dealt: false, flipped: false }));
+
+  // Timing
+  const PHASE = {
+    tableFade  : [0, 40],    // table fades in
+    dealStart  : [40, 180],  // cards deal, staggered 28 frames apart
+    flipStart  : [180, 340], // cards flip, staggered 32 frames apart
+    logoAppear : [330, 400],
+    hold       : [400, 450],
+    fadeOut    : [450, 510],
+  };
+
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+  function easeInOut(t) { return t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t+2,2)/2; }
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+  function progress(start, end) { return clamp01((frame - start) / (end - start)); }
+
+  // Rounded rect
+  function rrect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function drawTable(alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // Shadow
+    ctx.shadowColor = 'rgba(0,0,0,0.8)';
+    ctx.shadowBlur  = 60;
+
+    // Felt
+    ctx.beginPath();
+    ctx.ellipse(cx(), cy(), tableRx(), tableRy(), 0, 0, Math.PI * 2);
+    const grad = ctx.createRadialGradient(cx(), cy() - H() * 0.05, 0, cx(), cy(), tableRx());
+    grad.addColorStop(0, '#1B4030');
+    grad.addColorStop(0.6, '#0F2318');
+    grad.addColorStop(1, '#071510');
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+
+    // Felt texture lines
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(255,255,255,0.018)';
+    ctx.lineWidth = 1;
+    for (let i = -tableRx(); i < tableRx(); i += 18) {
+      ctx.beginPath();
+      ctx.moveTo(cx() + i, cy() - tableRy());
+      ctx.lineTo(cx() + i, cy() + tableRy());
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Outer rim
+    ctx.beginPath();
+    ctx.ellipse(cx(), cy(), tableRx() + 14, tableRy() + 14, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = '#1A0E04';
+    ctx.lineWidth = 28;
+    ctx.stroke();
+
+    // Gold trim
+    ctx.beginPath();
+    ctx.ellipse(cx(), cy(), tableRx() + 14, tableRy() + 14, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = C.gold;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Inner table line
+    ctx.beginPath();
+    ctx.ellipse(cx(), cy(), tableRx() - 18, tableRy() - 18, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(200,164,74,0.2)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawCardBack(cx_, cy_, w, h) {
+    const x = cx_ - w / 2;
+    const y = cy_ - h / 2;
+    const r = w * 0.07;
+
+    ctx.shadowColor = 'rgba(0,0,0,0.6)';
+    ctx.shadowBlur  = 14;
+    ctx.shadowOffsetY = 4;
+
+    rrect(x, y, w, h, r);
+    ctx.fillStyle = C.navy;
+    ctx.fill();
+
+    ctx.shadowColor = 'transparent';
+
+    // Border
+    rrect(x, y, w, h, r);
+    ctx.strokeStyle = C.gold;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Back pattern — diagonal lines
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(200,164,74,0.18)';
+    ctx.lineWidth = 0.8;
+    for (let i = -h; i < w + h; i += 10) {
+      ctx.beginPath();
+      ctx.moveTo(x + i, y);
+      ctx.lineTo(x + i - h, y + h);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Center diamond
+    ctx.save();
+    ctx.translate(cx_, cy_);
+    ctx.rotate(Math.PI / 4);
+    const ds = w * 0.22;
+    ctx.beginPath();
+    ctx.rect(-ds/2, -ds/2, ds, ds);
+    ctx.strokeStyle = 'rgba(200,164,74,0.4)';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCardFace(cx_, cy_, w, h, rank, suit, color) {
+    const x = cx_ - w / 2;
+    const y = cy_ - h / 2;
+    const r = w * 0.07;
+
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur  = 14;
+    ctx.shadowOffsetY = 4;
+
+    rrect(x, y, w, h, r);
+    ctx.fillStyle = C.cream;
+    ctx.fill();
+
+    ctx.shadowColor = 'transparent';
+
+    rrect(x, y, w, h, r);
+    ctx.strokeStyle = 'rgba(0,0,0,0.08)';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+
+    ctx.fillStyle = color;
+
+    // Top-left rank + suit
+    const fs = w * 0.19;
+    ctx.font = `bold ${fs}px Georgia, serif`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(rank, x + w * 0.1, y + h * 0.06);
+
+    ctx.font = `${fs * 0.85}px Georgia, serif`;
+    ctx.fillText(suit, x + w * 0.1, y + h * 0.06 + fs * 1.05);
+
+    // Center suit
+    const bigFs = w * 0.52;
+    ctx.font = `${bigFs}px Georgia, serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(suit, cx_, cy_);
+
+    // Bottom-right (rotated)
+    ctx.save();
+    ctx.translate(cx_, cy_);
+    ctx.rotate(Math.PI);
+    ctx.font = `bold ${fs}px Georgia, serif`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = color;
+    ctx.fillText(rank, -w / 2 + w * 0.1, -h / 2 + h * 0.06);
+    ctx.font = `${fs * 0.85}px Georgia, serif`;
+    ctx.fillText(suit, -w / 2 + w * 0.1, -h / 2 + h * 0.06 + fs * 1.05);
+    ctx.restore();
+  }
+
+  function drawCard(i, state) {
+    if (!state.dealt && state.dealProgress <= 0) return;
+
+    const tx = cardX(i);
+    const ty = cardY();
+    const w  = cardW();
+    const h  = cardH();
+
+    // Deal animation: card slides from top
+    const dealY = ty - H() * 0.8 + H() * 0.8 * easeOut(state.dealProgress);
+
+    // Flip animation
+    const fp = state.flipProgress;
+    let scaleX;
+    if (fp < 0.5) {
+      scaleX = 1 - fp * 2;
+    } else {
+      scaleX = (fp - 0.5) * 2;
+    }
+    const faceUp = fp >= 0.5;
+
+    ctx.save();
+    ctx.translate(tx, dealY);
+    ctx.scale(scaleX, 1);
+
+    if (faceUp) {
+      drawCardFace(0, 0, w, h, CARDS[i].rank, CARDS[i].suit, CARDS[i].color);
+    } else {
+      drawCardBack(0, 0, w, h);
+    }
+
+    ctx.restore();
+  }
+
+  function draw() {
+    const w = W(), h = H();
+    ctx.clearRect(0, 0, w, h);
+
+    // Background
+    const bgAlpha = progress(PHASE.tableFade[0], PHASE.tableFade[1]);
+    ctx.fillStyle = `rgba(4,3,10,${0.95 * bgAlpha})`;
+    ctx.fillRect(0, 0, w, h);
+
+    if (bgAlpha <= 0) return;
+
+    // Table
+    const tableAlpha = easeOut(bgAlpha);
+    drawTable(tableAlpha);
+
+    // Update and draw cards
+    const dealPhaseStart = PHASE.dealStart[0];
+    const dealPhaseEnd   = PHASE.dealStart[1];
+    const flipPhaseStart = PHASE.flipStart[0];
+
+    CARDS.forEach((_, i) => {
+      const st = cardState[i];
+      const dealTrigger = dealPhaseStart + i * 28;
+      const flipTrigger = flipPhaseStart + i * 30;
+
+      // Deal progress
+      if (frame >= dealTrigger) {
+        st.dealProgress = clamp01((frame - dealTrigger) / 22);
+      }
+
+      // Flip progress
+      if (frame >= flipTrigger) {
+        st.flipProgress = easeInOut(clamp01((frame - flipTrigger) / 22));
+      }
+
+      drawCard(i, st);
+    });
+
+    // Logo fade
+    const logoP = progress(PHASE.logoAppear[0], PHASE.logoAppear[1]);
+    if (logoP > 0 && !brand.classList.contains('visible')) {
+      brand.classList.add('visible');
+    }
+
+    // Fade out
+    const fadeP = progress(PHASE.fadeOut[0], PHASE.fadeOut[1]);
+    if (fadeP > 0) {
+      ctx.fillStyle = `rgba(4,3,10,${fadeP})`;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    if (frame >= PHASE.fadeOut[1] && !done) {
+      done = true;
+      endPreloader();
+    }
+
+    frame++;
+    raf = requestAnimationFrame(draw);
+  }
+
+  function endPreloader() {
+    cancelAnimationFrame(raf);
+    preloader.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  // Start
+  document.body.style.overflow = 'hidden';
+  skipBtn.addEventListener('click', () => { done = true; endPreloader(); });
+  raf = requestAnimationFrame(draw);
+})();
+
+
+// ── NAVIGATION SCROLL ───────────────────────────────────
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('main-nav');
+  nav.classList.toggle('scrolled', window.scrollY > 80);
+});
+
+
+// ── MOBILE MENU ─────────────────────────────────────────
+function toggleMenu() {
+  const menu = document.getElementById('mobile-menu');
+  const burger = document.getElementById('hamburger');
+  menu.classList.toggle('open');
+  burger.classList.toggle('open');
+}
+
+function closeMobile() {
+  document.getElementById('mobile-menu').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+}
+
+
+// ── SCROLL REVEAL ────────────────────────────────────────
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+
+// ── SPOTS BAR ANIMATION ──────────────────────────────────
+const spotsObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      // bars are already set via inline style, just trigger transition
+      e.target.style.transition = 'width 1.2s ease 0.3s';
+      spotsObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('.spots-fill').forEach(el => {
+  const target = el.style.width;
+  el.style.width = '0';
+  spotsObserver.observe(el);
+  setTimeout(() => { el.style.width = target; }, 100);
+});
+
+
+// ── PARALLAX HERO SUITS ──────────────────────────────────
+window.addEventListener('scroll', () => {
+  const sy = window.scrollY;
+  document.querySelectorAll('.hero-suit').forEach((el, i) => {
+    const speed = 0.15 + i * 0.05;
+    el.style.transform = el.style.transform.replace(/translateY\([^)]*\)/, '') +
+      ` translateY(${sy * speed}px)`;
+  });
+}, { passive: true });
+
+
+// ── TICKER DUPLICATE ─────────────────────────────────────
+// Already duplicated in HTML for seamless loop
+
+</script>
+
+</body>
+</html>
